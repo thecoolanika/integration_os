@@ -1,0 +1,14 @@
+---
+:id: 425667788
+:submitters:
+- :name: Philippe Gregory Essama Mekongo
+  :email: epgk2023@mymail.pomona.edu
+- :name: Anika Pandey
+  :email: anpandey@hmc.edu
+:created_at: !ruby/object:ActiveSupport::TimeWithZone
+  utc: 2026-09-12 06:08:06.095847000 Z
+  zone: !ruby/object:ActiveSupport::TimeZone
+    name: America/Los_Angeles
+  time: 2026-09-11 23:08:06.095847000 Z
+:status: processed
+:score: 31.0

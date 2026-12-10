@@ -1,0 +1,74 @@
+Nov 30: 
+* Copied over procs repo and started from there – recommendation from hw assignment
+* Copied over HW3 pieces into procs repo: svfs, mobj, vnode, pframe, vfs/namev, dirent, and our fs-maker
+* Copied over HW 4 buddy allocator files
+* Merged the makefiles & tested compilation
+   * Buddy allocator default allocator now -- slab only used for metadata -- started this process
+   * There was a context.c type error that I fixed
+   * Forgot to add some files like disk.c, mem.c/h, etc.
+   * There was a problem with the mem_init returning an int, but the file expecting void (*)(), so I recast that
+* Tried switching every slab_allocation to buddy_allocation for the fork and boot and test fork and boot test
+* Boot_test and fork_test return seg faults:
+   * mem_init expected a mem_size which I didn’t add in config file – added that and now boot_test and fork_test pass
+
+Dec 3:
+* Worked on removing all slab_allocator mentions and changing to buddy_allocator (and our page_alloc, buddy_free etc.)
+* Added buddy_init to boot and removed slab_init from kthread, proc, svfs, etc.
+   * Only do buddy_init once in boot for consistency and not each time in kthread/proc
+* Added test: any proc alloc/free cycles must not leak buddy memory as well to boot test
+   * Added a buddy_free_bytes() function for testing purposes – to see if free memory is unchanged in the added test. 
+* After a few small compilation errors, makefile compiled everything properly
+* Boot_test and fork_test don’t run properly
+   * Accidentally set mem_size too small – fixed that in config and now tests run
+   
+Dec 5:
+* Add HW1 (shell) files to integration assignment and compile them properly (add to makefile etc.)
+   * Submission only had files we edited – had to search to find all the original HW1 files
+   * We had a compilation error: header said void exec_init(), our shell.c use exec_init(char *) – fixed in header file
+   * Changed size_t n in memset to unsigned n – mismatch here
+* Added Test: copy our shell to simulated file system (similar test to our HW3 test1_host_to_fs)
+* Added Test: functionality of shell in file system – Boot the FS, look up /shell via namev, read it back, and compare
+* To test: cd into shell folder and separate makefile there, outside shell ran hw3/fs-maker.py to create new file system image 
+  then did copy our shell to simulated file system and then tested functionality of shell in file system (verify)
+   * On the first try I forgot to make the file system so tests failed. 
+   * Including stdlib.h in the fs tests clashes with util/ktypes.h’s pid_t – fixed that
+   * Both tests pass
+   * Added compiler flags to Makefile from handout (-fno-pie -no-pie -fno-stack-protector -z execstack)
+
+Dec 9:
+* worked on this all day so work log may be incoherent...
+* Having problems with the shell and linking the syscalls (like malloc, execve, etc.) realized it only works on the courseVM 
+  and does not work on my mac -- was not connected to VM at first
+* Trying to run the shell with our file system from HW3
+* Running the shell does not do anything/has no > showing up in the terminal
+   * First line seems to be lagging
+      * Added a buffer to input.c and it works now
+* In shell.c from HW1 there is an error: “if (strncmp(command, "exit", 4) == 1)”
+      * Should be == 0 with the way we defined strncmp – does not exit if 1
+      * Fixed incorrect exeve in exec.c and added a _exit(127); to execute_process to make sure it exits
+      * This fixes the mistake we had on hw 1 that makes the shell not exit
+* Added loading of /shell to boot_test.
+* added init order in boot_test: mem_init -> buddy_init -> proc -> kthread -> sched -> idle 
+    * (buddy has to run before any buddy_obj_alloc / page_alloc_n)
+* Tried to point to the original shell directly, but that did not work
+  because it depends on libc.
+* boot_test uses namev_open("/shell"), page_alloc_n, pframes, and vnode read
+  to load into buddy-allocated memory.
+* Kept the original HW1 shell unchanged and added a small integration shell. 
+* boot_test maps the image at that address and starts it through a
+  kthread_func_t pointer. boot_test passes a callback table containing host 
+  libc read, write, fork, execve, waitpid, and _exit functions so that the shell can use 
+  those functions. Started boottest with a shell load address as well. 
+* The original hw1 with libc shell can still be built with make host_shell.
+* How I tested everything:
+    * python3 hw3/fs-maker.py
+    * make write_shell
+    * ./bin/write_shell_to_fs
+    * make verify_shell
+    * ./bin/verify_shell_on_fs
+    * make boottest 
+    * ./bin/boot_test
+    * make forktest
+    * ./bin/fork_test
+* running boot_test starts the shell now
+* Skipped optional extensions

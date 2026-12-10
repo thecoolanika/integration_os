@@ -1,0 +1,5 @@
+---
+triple:          'x86_64-apple-darwin'
+binary-path:     'bin/write_shell_to_fs'
+relocations:     []
+...
