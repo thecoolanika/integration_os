@@ -35,8 +35,7 @@ Dec 5:
    * Both tests pass
    * Added compiler flags to Makefile from handout (-fno-pie -no-pie -fno-stack-protector -z execstack)
 
-Dec 9:
-* worked on this all day so work log may be incoherent...
+Dec 8:
 * Having problems with the shell and linking the syscalls (like malloc, execve, etc.) realized it only works on the courseVM 
   and does not work on my mac -- was not connected to VM at first
 * Trying to run the shell with our file system from HW3
@@ -50,6 +49,9 @@ Dec 9:
 * Added loading of /shell to boot_test.
 * added init order in boot_test: mem_init -> buddy_init -> proc -> kthread -> sched -> idle 
     * (buddy has to run before any buddy_obj_alloc / page_alloc_n)
+
+Dec 9:
+* worked on this all day so work log may be incoherent...
 * Tried to point to the original shell directly, but that did not work
   because it depends on libc.
 * boot_test uses namev_open("/shell"), page_alloc_n, pframes, and vnode read
